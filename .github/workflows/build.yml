@@ -1,0 +1,39 @@
+name: Build SEER CHEATZ
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-14
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Extract Project
+        run: |
+          unzip SEER-CHEATZ-iOS-Project.zip -d project
+
+      - name: Build IPA
+        run: |
+          cd project
+          xcodebuild \
+            -project SEERCHEATZ.xcodeproj \
+            -scheme SEERCHEATZ \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Package IPA
+        run: |
+          mkdir Payload
+          cp -R "project/build/Build/Products/Release-iphoneos/SEER CHEATZ.app" Payload/
+          zip -r SEER-CHEATZ.ipa Payload
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: SEER-CHEATZ-IPA
+          path: SEER-CHEATZ.ipa
