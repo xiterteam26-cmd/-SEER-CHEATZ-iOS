@@ -11,27 +11,45 @@ jobs:
     runs-on: macos-15
 
     steps:
-      - name: Checkout
+      - name: Checkout Repository
         uses: actions/checkout@v4
 
       - name: Extract Project
-        run: unzip SEER-CHEATZ-iOS-Project.zip -d project
-
-      - name: Build App
         run: |
-          cd project
+          unzip -o SEER-CHEATZ-iOS-Project.zip -d project
+
+      - name: Check Xcode Project
+        run: |
+          find project -name "*.xcodeproj"
+
+      - name: Build iOS App
+        run: |
           xcodebuild \
-            -project SEERCHEATZ.xcodeproj \
+            -project project/SEERCHEATZ.xcodeproj \
             -scheme SEERCHEATZ \
             -configuration Release \
             -sdk iphoneos \
             -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO
 
+      - name: Find App
+        run: |
+          APP_PATH=$(find build/Build/Products/Release-iphoneos \
+            -maxdepth 1 -name "*.app" -type d | head -n 1)
+
+          if [ -z "$APP_PATH" ]; then
+            echo "App not found"
+            exit 1
+          fi
+
+          echo "APP_PATH=$APP_PATH" >> $GITHUB_ENV
+
       - name: Package IPA
         run: |
-          mkdir Payload
-          cp -R "project/build/Build/Products/Release-iphoneos/SEER CHEATZ.app" Payload/
+          mkdir -p Payload
+
+          cp -R "$APP_PATH" Payload/
+
           zip -r SEER-CHEATZ.ipa Payload
 
       - name: Upload IPA
@@ -39,3 +57,4 @@ jobs:
         with:
           name: SEER-CHEATZ-IPA
           path: SEER-CHEATZ.ipa
+          if-no-files-found: error
