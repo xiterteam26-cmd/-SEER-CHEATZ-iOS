@@ -1,6 +1,9 @@
 name: Build SEER CHEATZ
 
 on:
+  push:
+    branches:
+      - main
   workflow_dispatch:
 
 jobs:
@@ -12,10 +15,9 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Extract Project
-        run: |
-          unzip SEER-CHEATZ-iOS-Project.zip -d project
+        run: unzip SEER-CHEATZ-iOS-Project.zip -d project
 
-      - name: Build IPA
+      - name: Build App
         run: |
           cd project
           xcodebuild \
